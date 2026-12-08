@@ -78,5 +78,50 @@ export function HarnessIcon({
     );
   }
 
+  if (id === "workbuddy") {
+    // WorkBuddy stylized rounded badge with vivid cyan-emerald gradient & W wave
+    const gradId = active ? "wb-grad-active" : "wb-grad-brand";
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        className={className}
+        aria-hidden="true"
+      >
+        {!active && (
+          <defs>
+            <linearGradient
+              id={gradId}
+              x1="3"
+              y1="3"
+              x2="21"
+              y2="21"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#00C2FF" />
+              <stop offset="100%" stopColor="#00D48A" />
+            </linearGradient>
+          </defs>
+        )}
+        <rect
+          x="2.5"
+          y="2.5"
+          width="19"
+          height="19"
+          rx="5.5"
+          stroke={active ? "#ffffff" : `url(#${gradId})`}
+          strokeWidth="2.1"
+        />
+        <path
+          d="M6.8 8.8L9.1 15.4L12 10.2L14.9 15.4L17.2 8.8"
+          stroke={active ? "#ffffff" : `url(#${gradId})`}
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
   return null;
 }

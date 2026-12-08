@@ -174,6 +174,8 @@ export function SummaryStrip({
               ? t.codexProtectedExcluded
               : report.harnessId === "claude-code"
               ? t.claudeProtectedExcluded
+              : report.harnessId === "workbuddy"
+              ? t.workbuddyProtectedExcluded
               : t.topScratchExcluded}
           </span>
         </div>

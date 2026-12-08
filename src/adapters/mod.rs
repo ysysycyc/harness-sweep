@@ -1,6 +1,7 @@
 pub mod antigravity;
 pub mod claude;
 pub mod codex;
+pub mod workbuddy;
 
 use crate::models::{
     CleanupRequest, CleanupResult, HarnessDescriptor, ProcessGuardStatus, ScanReport,
@@ -43,17 +44,17 @@ impl AdapterRegistry {
                 Box::new(antigravity::AntigravityAdapter::new()),
                 Box::new(claude::ClaudeAdapter::new()),
                 Box::new(codex::CodexAdapter::new()),
+                Box::new(workbuddy::WorkBuddyAdapter::new()),
             ],
         }
     }
 
     pub fn list_descriptors(&self) -> Vec<HarnessDescriptor> {
-        // Preserves registration order: Antigravity, Claude, Codex
+        // Preserves registration order: Antigravity, Claude, Codex, WorkBuddy
         self.adapters.iter().map(|a| a.descriptor()).collect()
     }
 
     pub fn get(&self, harness_id: &str) -> Result<&dyn HarnessAdapter, AdapterError> {
-        // Accept friendly alias "claude" as well as "claude-code"
         let normalized = if harness_id.eq_ignore_ascii_case("claude") {
             "claude-code"
         } else {
