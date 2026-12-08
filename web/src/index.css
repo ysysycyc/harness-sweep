@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   One Light Islands (default) & One Dark Vivid Islands (.dark)
+   Inspired by JetBrains IDEA Islands UI + One Dark Vivid palette
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  --canvas: #e9edf3;
+  --island: #ffffff;
+  --island-elevated: #f3f6fa;
+  --island-hover: #ebf0f6;
+  --island-selected: rgba(47, 126, 216, 0.12);
+  --border: #d5dce6;
+  --border-subtle: #e5eaf1;
+  --fg: #24292f;
+  --fg-secondary: #525a66;
+  --fg-muted: #7a8392;
+
+  --accent-blue: #2f7ed8;
+  --accent-blue-hover: #256ec2;
+  --accent-blue-soft: rgba(47, 126, 216, 0.12);
+
+  --accent-purple: #9d3cb8;
+  --accent-purple-soft: rgba(157, 60, 184, 0.12);
+
+  --accent-green: #388844;
+  --accent-green-soft: rgba(56, 136, 68, 0.13);
+
+  --accent-yellow: #b67500;
+  --accent-yellow-soft: rgba(182, 117, 0, 0.14);
+
+  --accent-red: #cf3f4e;
+  --accent-red-hover: #bb3342;
+  --accent-red-soft: rgba(207, 63, 78, 0.12);
+
+  --accent-cyan: #0b85a8;
+  --accent-pink: #c93b7b;
+
+  --island-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --modal-backdrop: rgba(15, 23, 42, 0.42);
+  --skeleton-base: #e2e8f0;
+  --skeleton-shine: rgba(255, 255, 255, 0.72);
+}
+
+.dark {
+  color-scheme: dark;
+  /* Soft, low-fatigue One Dark Vivid tones — never harsh pitch black */
+  --canvas: #21252b;
+  --island: #282c34;
+  --island-elevated: #2f343f;
+  --island-hover: #353b47;
+  --island-selected: rgba(97, 175, 239, 0.16);
+  --border: #3b414d;
+  --border-subtle: #323742;
+  --fg: #dce2ec;
+  --fg-secondary: #abb2bf;
+  --fg-muted: #7f8796;
+
+  --accent-blue: #61afef;
+  --accent-blue-hover: #4fa2e8;
+  --accent-blue-soft: rgba(97, 175, 239, 0.16);
+
+  --accent-purple: #c678dd;
+  --accent-purple-soft: rgba(198, 120, 221, 0.16);
+
+  --accent-green: #98c379;
+  --accent-green-soft: rgba(152, 195, 121, 0.16);
+
+  --accent-yellow: #e5c07b;
+  --accent-yellow-soft: rgba(229, 192, 123, 0.16);
+
+  --accent-red: #e06c75;
+  --accent-red-hover: #d55c66;
+  --accent-red-soft: rgba(224, 108, 117, 0.16);
+
+  --accent-cyan: #56b6c2;
+  --accent-pink: #d879b4;
+
+  --island-shadow: 0 2px 10px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.03);
+  --modal-backdrop: rgba(16, 19, 24, 0.62);
+  --skeleton-base: #323844;
+  --skeleton-shine: rgba(220, 226, 236, 0.14);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--canvas);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI",
+      Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  label:has(input[type="checkbox"]:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--fg-muted);
+  }
+}
+
+/* Reusable Islands UI surfaces */
+.island {
+  background-color: var(--island);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--island-shadow);
+}
+
+.island-sub {
+  background-color: var(--island-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.island-input {
+  background-color: var(--island-elevated);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  border-radius: 9px;
+}
+
+.island-input::placeholder {
+  color: var(--fg-muted);
+}
+
+.island-input:focus {
+  outline: none;
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 2px var(--accent-blue-soft);
+}
+
+.row-hover:hover {
+  background-color: var(--island-hover);
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-bar {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--skeleton-base);
+  border-radius: 6px;
+}
+
+.skeleton-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 18%,
+    var(--skeleton-shine) 50%,
+    transparent 82%
+  );
+  animation: skeleton-shimmer 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}

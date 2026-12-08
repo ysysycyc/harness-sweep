@@ -1,0 +1,21 @@
+# Rust build artifacts
+/target/
+
+# Frontend dependencies & build outputs
+web/node_modules/
+web/dist/
+web/.vite/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Logs & temp files
+*.log
+*.tmp
+.env
+.env.*
