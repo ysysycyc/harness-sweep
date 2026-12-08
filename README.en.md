@@ -41,7 +41,7 @@ Heavy daily usage of AI coding harnesses like Antigravity, Codex, and Claude Cod
 | :--- | :---: | :--- | :--- |
 | **Antigravity** | Supported | Session `.db` (fragmentation estimate & offline `VACUUM`), parent-child subagent trees, `brain/<id>/` (system logs, session scratch, media/GIFs, artifacts, browser sandbox), orphans & summary DB sync | Top-level `~/.gemini/antigravity/scratch/` user projects, running sessions |
 | **Codex** | Supported | `state_*.sqlite` thread trees, `sessions/` & `archived_sessions/` `.jsonl.zst` rollouts, `thread_history_*.sqlite`, `logs_*.sqlite` log clearing & `VACUUM`, aggregated `.tmp/` (`git-*` cache), unreferenced attachments | `config.toml`, `AGENTS.md`, `skills/`, `plugins/`, `rules/`, `computer-use/`, `memories` |
-| **Claude** | Planned | `~/.claude` JSONL transcripts, `paste-cache`, `file-history`, tool result caches | Credentials, settings & active projects |
+| **Claude** | Supported | `projects/*/*.jsonl` sessions & `subagents/` trees, `sessions-index.json` sync, `file-history/`, `session-env/`, `paste-cache/`, `debug/`, `shell-snapshots/`, `cache/`, `telemetry/`, `backups/` | `settings.json`, `skills/`, `plugins/`, `ssh/`, `projects/*/memory/` |
 
 ---
 
@@ -101,7 +101,8 @@ The standalone binary at `target/release/harness-sweep` (`harness-sweep.exe` on 
 # Launch local Web UI and open your browser automatically (default: Antigravity)
 harness-sweep
 
-# Target Codex directly, or pass a custom data directory / fixed port
+# Target Claude / Codex directly, or pass a custom data directory / fixed port
+harness-sweep --harness claude
 harness-sweep --harness codex
 harness-sweep --port 4789 --dir /path/to/data-copy
 
@@ -147,6 +148,7 @@ harness-sweep/
 │   └── adapters/
 │       ├── mod.rs              # HarnessAdapter trait + AdapterRegistry
 │       ├── antigravity/        # Antigravity scanner, pbtxt parser, SQLite estimator & cleaner
+│       ├── claude/             # Claude Code JSONL, subagents, file-history & cache cleaner
 │       └── codex/              # Codex version-aware SQLite scanner & cleaner
 └── web/                        # React 19 + TypeScript + Tailwind v4 frontend
 ```

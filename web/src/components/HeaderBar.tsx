@@ -94,7 +94,7 @@ export function HeaderBar({
                   color: "var(--fg-muted)",
                 }}
               >
-                v0.1
+                v0.2
               </span>
             </div>
             <p className="text-xs" style={{ color: "var(--fg-muted)" }}>

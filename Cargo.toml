@@ -1,6 +1,6 @@
 [package]
 name = "harness-sweep"
-version = "0.1.0"
+version = "0.2.0"
 description = "Single-binary CLI + local Web UI cleaner for AI coding agent harnesses"
 authors = ["HarnessSweep Contributors"]
 edition = "2021"

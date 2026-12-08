@@ -1,4 +1,5 @@
 pub mod antigravity;
+pub mod claude;
 pub mod codex;
 
 use crate::models::{
@@ -40,51 +41,28 @@ impl AdapterRegistry {
         Self {
             adapters: vec![
                 Box::new(antigravity::AntigravityAdapter::new()),
+                Box::new(claude::ClaudeAdapter::new()),
                 Box::new(codex::CodexAdapter::new()),
             ],
         }
     }
 
     pub fn list_descriptors(&self) -> Vec<HarnessDescriptor> {
-        let mut by_id: std::collections::HashMap<String, HarnessDescriptor> = self
-            .adapters
-            .iter()
-            .map(|a| {
-                let d = a.descriptor();
-                (d.id.clone(), d)
-            })
-            .collect();
-
-        // Keep clean display order: Antigravity, Claude, Codex
-        let mut list = Vec::new();
-        if let Some(agy) = by_id.remove("antigravity") {
-            list.push(agy);
-        }
-        list.push(HarnessDescriptor {
-            id: "claude-code".to_string(),
-            name: "Claude".to_string(),
-            description: "Coming soon: ~/.claude sessions, paste-cache & tool outputs".to_string(),
-            default_path: dirs::home_dir().map(|h| h.join(".claude").to_string_lossy().to_string()),
-            detected: dirs::home_dir()
-                .map(|h| h.join(".claude").is_dir())
-                .unwrap_or(false),
-            implemented: false,
-        });
-        if let Some(cdx) = by_id.remove("codex") {
-            list.push(cdx);
-        }
-
-        list
+        // Preserves registration order: Antigravity, Claude, Codex
+        self.adapters.iter().map(|a| a.descriptor()).collect()
     }
 
     pub fn get(&self, harness_id: &str) -> Result<&dyn HarnessAdapter, AdapterError> {
+        // Accept friendly alias "claude" as well as "claude-code"
+        let normalized = if harness_id.eq_ignore_ascii_case("claude") {
+            "claude-code"
+        } else {
+            harness_id
+        };
         for adapter in &self.adapters {
-            if adapter.descriptor().id == harness_id {
+            if adapter.descriptor().id == normalized {
                 return Ok(adapter.as_ref());
             }
-        }
-        if harness_id == "claude-code" {
-            return Err(AdapterError::NotImplemented(harness_id.to_string()));
         }
         Err(AdapterError::UnknownHarness(harness_id.to_string()))
     }

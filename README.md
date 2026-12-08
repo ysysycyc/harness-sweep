@@ -41,7 +41,7 @@
 | :--- | :---: | :--- | :--- |
 | **Antigravity** | 已支持 | 会话 `.db`（含碎片估算 & 离线 `VACUUM`）、父子 Subagent 树、`brain/<id>/`（系统日志、会话 Scratch、图片/GIF 媒体、文档产物、浏览器沙箱）、孤儿目录与索引同步 | 顶级 `~/.gemini/antigravity/scratch/` 用户项目目录、运行中会话 |
 | **Codex** | 已支持 | `state_*.sqlite` 线程树、`sessions/` & `archived_sessions/` 压缩 rollout、`thread_history_*.sqlite`、`logs_*.sqlite` 日志清空与 `VACUUM`、`.tmp/`（海量 `git-*` 聚合清理）、无主附件 | `config.toml`、`AGENTS.md`、`skills/`、`plugins/`、`rules/`、`computer-use/`、`memories` |
-| **Claude** | 规划中 | `~/.claude` 会话 JSONL、`paste-cache`、`file-history`、工具输出缓存 | 凭证、配置与活跃项目 |
+| **Claude** | 已支持 | `projects/*/*.jsonl` 会话与 `subagents/` 树、`sessions-index.json` 索引同步、`file-history/`、`session-env/`、`paste-cache/`、`debug/`、`shell-snapshots/`、`cache/`、`telemetry/`、`backups/` | `settings.json`、`skills/`、`plugins/`、`ssh/`、`projects/*/memory/`（长期记忆） |
 
 ---
 
@@ -101,7 +101,8 @@ cargo build --release
 # 启动本地网页端并自动打开浏览器（默认扫描 Antigravity）
 harness-sweep
 
-# 启动时直接切换到 Codex 或指定自定义目录 / 固定端口
+# 启动时直接切换到 Claude / Codex 或指定自定义目录 / 固定端口
+harness-sweep --harness claude
 harness-sweep --harness codex
 harness-sweep --port 4789 --dir /path/to/data-copy
 
@@ -147,6 +148,7 @@ harness-sweep/
 │   └── adapters/
 │       ├── mod.rs              # HarnessAdapter trait + AdapterRegistry
 │       ├── antigravity/        # Antigravity 扫描器、pbtxt 解析、SQLite 碎片估算与清理器
+│       ├── claude/             # Claude Code JSONL、subagents、file-history 与缓存清理器
 │       └── codex/              # Codex 动态版本 SQLite 扫描器与清理器
 └── web/                        # React 19 + TypeScript + Tailwind v4 前端
 ```
