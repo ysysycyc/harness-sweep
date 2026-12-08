@@ -79,8 +79,9 @@ export function HarnessIcon({
   }
 
   if (id === "workbuddy") {
-    // WorkBuddy stylized rounded badge with vivid cyan-emerald gradient & W wave
-    const gradId = active ? "wb-grad-active" : "wb-grad-brand";
+    // WorkBuddy official icon: mint-emerald rounded square with tilted white cat-ear bot & dual pill eyes
+    const bgId = active ? "wb-bg-active" : "wb-bg-brand";
+    const clipId = active ? "wb-clip-active" : "wb-clip-brand";
     return (
       <svg
         viewBox="0 0 24 24"
@@ -88,37 +89,44 @@ export function HarnessIcon({
         className={className}
         aria-hidden="true"
       >
-        {!active && (
-          <defs>
-            <linearGradient
-              id={gradId}
-              x1="3"
-              y1="3"
-              x2="21"
-              y2="21"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#00C2FF" />
-              <stop offset="100%" stopColor="#00D48A" />
-            </linearGradient>
-          </defs>
-        )}
-        <rect
-          x="2.5"
-          y="2.5"
-          width="19"
-          height="19"
-          rx="5.5"
-          stroke={active ? "#ffffff" : `url(#${gradId})`}
-          strokeWidth="2.1"
-        />
-        <path
-          d="M6.8 8.8L9.1 15.4L12 10.2L14.9 15.4L17.2 8.8"
-          stroke={active ? "#ffffff" : `url(#${gradId})`}
-          strokeWidth="2.1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        <defs>
+          <linearGradient
+            id={bgId}
+            x1="2"
+            y1="2"
+            x2="22"
+            y2="22"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#00C9A7" />
+            <stop offset="100%" stopColor="#32BE6A" />
+          </linearGradient>
+          <clipPath id={clipId}>
+            <rect x="2" y="2" width="20" height="20" rx="5.5" />
+          </clipPath>
+        </defs>
+        <g clipPath={`url(#${clipId})`}>
+          <rect x="2" y="2" width="20" height="20" rx="5.5" fill={`url(#${bgId})`} />
+          {/* Tilted white cat-ear helmet silhouette */}
+          <path
+            d="M4.2 22.8C3.2 20.4 4.1 18.6 5.0 17.6C4.0 15.6 2.9 13.0 2.7 11.4C2.6 10.7 3.2 10.3 4.0 10.4C5.4 10.5 7.0 10.8 7.9 11.1C9.4 9.5 11.4 8.3 13.6 7.7C14.3 6.1 15.1 4.2 15.9 3.4C16.4 2.9 17.1 3.1 17.6 3.7C18.6 4.9 19.5 6.4 20.1 7.6C21.2 8.2 22.1 8.9 22.8 9.8L22.8 22.8H4.2Z"
+            fill="#F4FFFB"
+          />
+          {/* Inner emerald visor face tilted -30 deg */}
+          <g transform="rotate(-30 14.2 16.2)">
+            <rect
+              x="7.6"
+              y="10.8"
+              width="13.8"
+              height="10.8"
+              rx="4.4"
+              fill={`url(#${bgId})`}
+            />
+            {/* Two white pill eyes */}
+            <rect x="11.2" y="14.2" width="2.3" height="4.4" rx="1.15" fill="#FFFFFF" />
+            <rect x="16.4" y="14.2" width="2.3" height="4.4" rx="1.15" fill="#FFFFFF" />
+          </g>
+        </g>
       </svg>
     );
   }
