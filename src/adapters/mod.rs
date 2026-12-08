@@ -1,6 +1,7 @@
 pub mod antigravity;
 pub mod claude;
 pub mod codex;
+pub mod deepseek;
 pub mod workbuddy;
 
 use crate::models::{
@@ -45,18 +46,23 @@ impl AdapterRegistry {
                 Box::new(claude::ClaudeAdapter::new()),
                 Box::new(codex::CodexAdapter::new()),
                 Box::new(workbuddy::WorkBuddyAdapter::new()),
+                Box::new(deepseek::DeepSeekAdapter::new()),
             ],
         }
     }
 
     pub fn list_descriptors(&self) -> Vec<HarnessDescriptor> {
-        // Preserves registration order: Antigravity, Claude, Codex, WorkBuddy
+        // Preserves registration order: Antigravity, Claude, Codex, WorkBuddy, DeepSeek
         self.adapters.iter().map(|a| a.descriptor()).collect()
     }
 
     pub fn get(&self, harness_id: &str) -> Result<&dyn HarnessAdapter, AdapterError> {
         let normalized = if harness_id.eq_ignore_ascii_case("claude") {
             "claude-code"
+        } else if harness_id.eq_ignore_ascii_case("dsh")
+            || harness_id.eq_ignore_ascii_case("deepseek-harness")
+        {
+            "deepseek"
         } else {
             harness_id
         };

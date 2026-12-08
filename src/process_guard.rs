@@ -299,3 +299,76 @@ pub fn inspect_workbuddy_processes() -> ProcessGuardStatus {
         can_clean_inactive_attachments: true,
     }
 }
+
+/// Checks if DeepSeek Harness desktop app or CLI (`dsh`) processes are running.
+pub fn inspect_deepseek_processes() -> ProcessGuardStatus {
+    let mut sys = System::new();
+    sys.refresh_processes_specifics(
+        ProcessesToUpdate::All,
+        true,
+        ProcessRefreshKind::nothing()
+            .with_cmd(UpdateKind::Always)
+            .with_exe(UpdateKind::Always),
+    );
+
+    let self_pid = std::process::id();
+    let mut blockers = Vec::new();
+
+    for (pid, proc_info) in sys.processes() {
+        let pid_u32 = pid.as_u32();
+        if pid_u32 == self_pid {
+            continue;
+        }
+
+        let name = proc_info.name().to_string_lossy().to_string();
+        let name_lower = name.to_ascii_lowercase();
+        let exe_str = proc_info
+            .exe()
+            .map(|p| p.to_string_lossy().to_ascii_lowercase())
+            .unwrap_or_default();
+        let cmd_joined = proc_info
+            .cmd()
+            .iter()
+            .map(|s| s.to_string_lossy())
+            .collect::<Vec<_>>()
+            .join(" ");
+        let cmd_lower = cmd_joined.to_ascii_lowercase();
+
+        if name_lower.contains("harness-sweep") || name_lower.contains("harnesssweep") {
+            continue;
+        }
+
+        let is_dsh = name_lower == "dsh"
+            || name_lower == "dsh.exe"
+            || name_lower.contains("deepseek harness")
+            || name_lower.contains("dsh-desktop")
+            || exe_str.contains("deepseek harness.app")
+            || exe_str.ends_with("/dsh")
+            || exe_str.ends_with("\\dsh.exe")
+            || cmd_lower.contains("@deepseek-ai/dsh");
+
+        if is_dsh {
+            let preview = if cmd_joined.len() > 120 {
+                format!("{}...", &cmd_joined[..120])
+            } else {
+                cmd_joined
+            };
+            blockers.push(ProcessInfo {
+                pid: pid_u32,
+                name,
+                cmdline_preview: preview,
+            });
+        }
+    }
+
+    blockers.sort_by_key(|p| p.pid);
+    let is_running = !blockers.is_empty();
+
+    ProcessGuardStatus {
+        is_running,
+        blocking_processes: blockers,
+        can_delete_sessions: !is_running,
+        can_vacuum_db: !is_running,
+        can_clean_inactive_attachments: true,
+    }
+}

@@ -43,6 +43,7 @@ Heavy daily usage of AI coding harnesses like Antigravity, Codex, and Claude Cod
 | **Codex** | Supported | `state_*.sqlite` thread trees, `sessions/` & `archived_sessions/` `.jsonl.zst` rollouts, `thread_history_*.sqlite`, `logs_*.sqlite` log clearing & `VACUUM`, aggregated `.tmp/` (`git-*` cache), unreferenced attachments | `config.toml`, `AGENTS.md`, `skills/`, `plugins/`, `rules/`, `computer-use/`, `memories` |
 | **Claude** | Supported | `projects/*/*.jsonl` sessions & `subagents/` trees, `sessions-index.json` sync, `file-history/`, `session-env/`, `paste-cache/`, `debug/`, `shell-snapshots/`, `cache/`, `telemetry/`, `backups/` | `settings.json`, `skills/`, `plugins/`, `ssh/`, `projects/*/memory/` |
 | **WorkBuddy** | Supported | `workbuddy.db` sessions (incl. soft-deleted leftovers), `projects/*/*.jsonl`, `file-rollback.ndjson`, `tool-results/`, `file-history/`, `workspace/sessions/`, `logs/`, `cache/`, `traces/`, `clipboard-images/` | `binaries/`, `plugins/`, `app/`, `blobs/`, `connectors-marketplace*`, `skills/`, `~/WorkBuddy/` workspaces |
+| **DeepSeek** | Supported | `~/.dsh/sessions/` session dirs & attachments, `storages/session_projcache/` (incl. orphan cache detection), `storages/workspace.json` archive/pin sync | `.credentials.yaml`, `.anonymous-user-id`, `profiles/`, `workspace.json` |
 
 ---
 
@@ -102,10 +103,11 @@ The standalone binary at `target/release/harness-sweep` (`harness-sweep.exe` on 
 # Launch local Web UI and open your browser automatically (default: Antigravity)
 harness-sweep
 
-# Target Claude / Codex / WorkBuddy directly, or pass a custom data directory / fixed port
+# Target Claude / Codex / WorkBuddy / DeepSeek directly, or pass a custom data directory / fixed port
 harness-sweep --harness claude
 harness-sweep --harness codex
 harness-sweep --harness workbuddy
+harness-sweep --harness deepseek
 harness-sweep --port 4789 --dir /path/to/data-copy
 
 # Start the server without auto-opening a browser tab
@@ -152,6 +154,7 @@ harness-sweep/
 │       ├── antigravity/        # Antigravity scanner, pbtxt parser, SQLite estimator & cleaner
 │       ├── claude/             # Claude Code JSONL, subagents, file-history & cache cleaner
 │       ├── codex/              # Codex version-aware SQLite scanner & cleaner
+│       ├── deepseek/           # DeepSeek Harness (~/.dsh) projcache & workspace.json cleaner
 │       └── workbuddy/          # WorkBuddy SQLite, soft-deleted session, logs & cache cleaner
 └── web/                        # React 19 + TypeScript + Tailwind v4 frontend
 ```
