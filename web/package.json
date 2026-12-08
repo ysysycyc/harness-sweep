@@ -1,7 +1,7 @@
 {
   "name": "harness-sweep-web",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Local Web UI for HarnessSweep",
   "type": "module",
   "scripts": {
