@@ -14,9 +14,9 @@ struct Cli {
     #[command(subcommand)]
     command: Option<Commands>,
 
-    /// Harness adapter ID (default: antigravity)
-    #[arg(long, default_value = "antigravity", global = true)]
-    harness: String,
+    /// Harness adapter ID (auto-detects installed harness if omitted)
+    #[arg(long, global = true)]
+    harness: Option<String>,
 
     /// Override data root directory (e.g. ~/.gemini/antigravity or a test copy)
     #[arg(long, global = true)]
@@ -68,7 +68,8 @@ fn main() {
 
     match cli.command {
         Some(Commands::Scan { json, top }) => {
-            if let Err(err) = run_cli_scan(&cli.harness, cli.dir.as_deref(), json, top) {
+            let target_harness = resolve_cli_harness(cli.harness.as_deref());
+            if let Err(err) = run_cli_scan(&target_harness, cli.dir.as_deref(), json, top) {
                 eprintln!("Error: {err}");
                 std::process::exit(1);
             }
@@ -114,6 +115,17 @@ fn main() {
             }
         }
     }
+}
+
+fn resolve_cli_harness(explicit: Option<&str>) -> String {
+    if let Some(h) = explicit.filter(|s| !s.trim().is_empty()) {
+        return h.to_string();
+    }
+    let list = AdapterRegistry::new().list_descriptors();
+    list.into_iter()
+        .find(|h| h.implemented && h.detected)
+        .map(|h| h.id)
+        .unwrap_or_else(|| "antigravity".to_string())
 }
 
 fn run_cli_scan(

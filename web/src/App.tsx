@@ -4,6 +4,7 @@ import { ActionBar } from "./components/ActionBar";
 import { AuditCategoryView } from "./components/AuditCategoryView";
 import { ConfirmModal } from "./components/ConfirmModal";
 import { DirectoryPickerModal } from "./components/DirectoryPickerModal";
+import { HarnessIcon } from "./components/HarnessIcon";
 import { HeaderBar } from "./components/HeaderBar";
 import { LargeFilesView } from "./components/LargeFilesView";
 import { MediaPreviewModal } from "./components/MediaPreviewModal";
@@ -49,6 +50,7 @@ export default function App() {
 
   const [harnesses, setHarnesses] = useState<HarnessDescriptor[]>([]);
   const [activeHarnessId, setActiveHarnessId] = useState<string>("antigravity");
+  const [onlyInstalled, setOnlyInstalled] = useState<boolean>(false);
   const [customDataRoot, setCustomDataRoot] = useState<string | null>(null);
   const [dirPickerOpen, setDirPickerOpen] = useState<boolean>(false);
 
@@ -58,6 +60,7 @@ export default function App() {
   );
   const [scanning, setScanning] = useState<boolean>(false);
   const [scanError, setScanError] = useState<string | null>(null);
+  const [missingDataRoot, setMissingDataRoot] = useState<boolean>(false);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>("sessions");
   const [mode, setMode] = useState<CleanupMode>("slimKeepSession");
@@ -101,14 +104,20 @@ export default function App() {
     async (harnessId: string, overrideRoot: string | null) => {
       setScanning(true);
       setScanError(null);
+      setMissingDataRoot(false);
       setSelection(emptySelection());
       try {
         const res = await scanHarness(harnessId, overrideRoot);
         setReport(res);
         setProcessGuard(res.processGuard);
       } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
         setReport(null);
-        setScanError(err instanceof Error ? err.message : String(err));
+        if (msg.toLowerCase().includes("data root does not exist")) {
+          setMissingDataRoot(true);
+        } else {
+          setScanError(msg);
+        }
         try {
           const guard = await checkProcessGuard(harnessId);
           setProcessGuard(guard);
@@ -126,12 +135,18 @@ export default function App() {
     Promise.all([getAppConfig(), listHarnesses()])
       .then(([cfg, list]) => {
         setHarnesses(list);
-        const targetHarness =
-          list.find((h) => h.id === cfg.initialHarness && h.implemented)?.id ??
-          list.find((h) => h.implemented)?.id ??
-          "antigravity";
-        setActiveHarnessId(targetHarness);
         const initDir = cfg.initialDir || null;
+        const explicitTarget = cfg.initialHarness
+          ? list.find((h) => h.id === cfg.initialHarness && h.implemented)?.id
+          : undefined;
+        // If user did not explicitly specify a harness/dir, prefer the first detected installed harness
+        const autoTarget = initDir
+          ? list.find((h) => h.implemented)?.id
+          : list.find((h) => h.implemented && h.detected)?.id ??
+            list.find((h) => h.implemented)?.id;
+        const targetHarness = explicitTarget ?? autoTarget ?? "antigravity";
+
+        setActiveHarnessId(targetHarness);
         setCustomDataRoot(initDir);
         runScan(targetHarness, initDir);
       })
@@ -139,6 +154,30 @@ export default function App() {
         setScanError(err instanceof Error ? err.message : String(err))
       );
   }, [runScan]);
+
+  const handleSelectHarness = useCallback(
+    (id: string) => {
+      setActiveHarnessId(id);
+      setCustomDataRoot(null);
+      setReport(null);
+      setProcessGuard(null);
+      runScan(id, null);
+    },
+    [runScan]
+  );
+
+  const handleToggleOnlyInstalled = (checked: boolean) => {
+    setOnlyInstalled(checked);
+    if (checked) {
+      const current = harnesses.find((h) => h.id === activeHarnessId);
+      if (current && !current.detected) {
+        const firstDetected = harnesses.find((h) => h.implemented && h.detected);
+        if (firstDetected) {
+          handleSelectHarness(firstDetected.id);
+        }
+      }
+    }
+  };
 
   const handleToggleLocale = () => {
     setLocale((prev) => {
@@ -308,13 +347,9 @@ export default function App() {
       <HeaderBar
         harnesses={harnesses}
         activeHarnessId={activeHarnessId}
-        onSelectHarness={(id) => {
-          setActiveHarnessId(id);
-          setCustomDataRoot(null);
-          setReport(null);
-          setProcessGuard(null);
-          runScan(id, null);
-        }}
+        onSelectHarness={handleSelectHarness}
+        onlyInstalled={onlyInstalled}
+        onToggleOnlyInstalled={handleToggleOnlyInstalled}
         dataRoot={effectiveDataRoot}
         isCustomRoot={customDataRoot !== null}
         onPickDirectory={() => setDirPickerOpen(true)}
@@ -414,20 +449,52 @@ export default function App() {
             className="h-10 w-10"
             style={{ color: "var(--fg-muted)" }}
           />
-          <h2 className="text-sm font-semibold">{t.noDataRootTitle}</h2>
+          <h2 className="text-sm font-semibold">
+            {activeHarness
+              ? `${activeHarness.name} · ${t.noDataRootTitle}`
+              : t.noDataRootTitle}
+          </h2>
+          {missingDataRoot && effectiveDataRoot && (
+            <div
+              className="island-sub max-w-lg truncate px-3 py-1.5 font-mono text-[11px]"
+              style={{ color: "var(--fg-muted)" }}
+            >
+              {effectiveDataRoot}
+            </div>
+          )}
           <p
             className="max-w-md text-xs"
             style={{ color: "var(--fg-muted)" }}
           >
             {t.noDataRootDesc}
           </p>
-          <button
-            onClick={() => setDirPickerOpen(true)}
-            className="mt-2 rounded-lg px-4 py-2 text-xs font-medium text-white"
-            style={{ backgroundColor: "var(--accent-blue)" }}
-          >
-            {t.chooseDir}
-          </button>
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+            <button
+              onClick={() => setDirPickerOpen(true)}
+              className="rounded-lg px-4 py-2 text-xs font-medium text-white"
+              style={{ backgroundColor: "var(--accent-blue)" }}
+            >
+              {t.chooseDir}
+            </button>
+            {harnesses
+              .filter(
+                (h) => h.implemented && h.detected && h.id !== activeHarnessId
+              )
+              .map((h) => (
+                <button
+                  key={h.id}
+                  onClick={() => handleSelectHarness(h.id)}
+                  className="island-sub row-hover flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium"
+                  style={{ color: "var(--fg)" }}
+                >
+                  <span style={{ color: "var(--fg-muted)" }}>
+                    {t.switchToInstalled}
+                  </span>
+                  <HarnessIcon id={h.id} className="h-3.5 w-3.5" />
+                  <span>{h.name}</span>
+                </button>
+              ))}
+          </div>
         </div>
       )}
 

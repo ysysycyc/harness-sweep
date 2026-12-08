@@ -18,6 +18,8 @@ interface HeaderBarProps {
   harnesses: HarnessDescriptor[];
   activeHarnessId: string;
   onSelectHarness: (id: string) => void;
+  onlyInstalled: boolean;
+  onToggleOnlyInstalled: (checked: boolean) => void;
   dataRoot: string;
   isCustomRoot: boolean;
   onPickDirectory: () => void;
@@ -37,6 +39,8 @@ export function HeaderBar({
   harnesses,
   activeHarnessId,
   onSelectHarness,
+  onlyInstalled,
+  onToggleOnlyInstalled,
   dataRoot,
   isCustomRoot,
   onPickDirectory,
@@ -54,6 +58,9 @@ export function HeaderBar({
   const isRunning = processGuard?.isRunning ?? false;
   const activeHarnessName =
     harnesses.find((h) => h.id === activeHarnessId)?.name ?? activeHarnessId;
+  const visibleHarnesses = onlyInstalled
+    ? harnesses.filter((h) => h.detected)
+    : harnesses;
 
   const themeOptions: {
     id: ThemeMode;
@@ -96,46 +103,97 @@ export function HeaderBar({
           </div>
 
           <div className="island-sub ml-1 flex items-center gap-1 p-1">
-            {harnesses.map((h) => {
-              const active = h.id === activeHarnessId;
-              return (
-                <button
-                  key={h.id}
-                  disabled={!h.implemented}
-                  onClick={() => h.implemented && onSelectHarness(h.id)}
-                  title={h.description}
-                  className="flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed"
-                  style={
-                    active
-                      ? {
-                          backgroundColor: "var(--accent-blue)",
-                          color: "#ffffff",
-                        }
-                      : {
-                          color: h.implemented
-                            ? "var(--fg-secondary)"
-                            : "var(--fg-muted)",
-                          opacity: h.implemented ? 1 : 0.65,
-                        }
-                  }
-                >
-                  <HarnessIcon id={h.id} active={active} className="h-3.5 w-3.5 shrink-0" />
-                  <span>{h.name}</span>
-                  {!h.implemented && (
-                    <span
-                      className="rounded px-1 py-0.5 text-[9px]"
-                      style={{
-                        backgroundColor: "var(--island)",
-                        color: "var(--fg-muted)",
-                      }}
-                    >
-                      {t.comingSoon}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+            {visibleHarnesses.length === 0 ? (
+              <span
+                className="px-2.5 py-1 text-xs"
+                style={{ color: "var(--fg-muted)" }}
+              >
+                {t.noInstalledHarnesses}
+              </span>
+            ) : (
+              visibleHarnesses.map((h) => {
+                const active = h.id === activeHarnessId;
+                const notFound = h.implemented && !h.detected;
+                return (
+                  <button
+                    key={h.id}
+                    disabled={!h.implemented}
+                    onClick={() => h.implemented && onSelectHarness(h.id)}
+                    title={h.description}
+                    className="flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed"
+                    style={
+                      active
+                        ? {
+                            backgroundColor: "var(--accent-blue)",
+                            color: "#ffffff",
+                          }
+                        : {
+                            color: h.implemented
+                              ? notFound
+                                ? "var(--fg-muted)"
+                                : "var(--fg-secondary)"
+                              : "var(--fg-muted)",
+                            opacity: h.implemented ? (notFound ? 0.8 : 1) : 0.65,
+                          }
+                    }
+                  >
+                    <HarnessIcon
+                      id={h.id}
+                      active={active}
+                      className="h-3.5 w-3.5 shrink-0"
+                    />
+                    <span>{h.name}</span>
+                    {!h.implemented && (
+                      <span
+                        className="rounded px-1 py-0.5 text-[9px]"
+                        style={{
+                          backgroundColor: "var(--island)",
+                          color: "var(--fg-muted)",
+                        }}
+                      >
+                        {t.comingSoon}
+                      </span>
+                    )}
+                    {notFound && !active && (
+                      <span
+                        className="rounded px-1 py-0.5 text-[9px]"
+                        style={{
+                          backgroundColor: "var(--island)",
+                          color: "var(--fg-muted)",
+                        }}
+                      >
+                        {t.notDetectedBadge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })
+            )}
           </div>
+
+          <label
+            className="island-sub row-hover flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium transition select-none"
+            style={{
+              color: onlyInstalled
+                ? "var(--accent-blue)"
+                : "var(--fg-secondary)",
+              borderColor: onlyInstalled
+                ? "var(--accent-blue)"
+                : "var(--border-subtle)",
+              backgroundColor: onlyInstalled
+                ? "var(--accent-blue-soft)"
+                : "var(--island-elevated)",
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={onlyInstalled}
+              onChange={(e) => onToggleOnlyInstalled(e.target.checked)}
+              className="h-3.5 w-3.5"
+              style={{ accentColor: "var(--accent-blue)" }}
+            />
+            <span>{t.onlyInstalled}</span>
+          </label>
         </div>
 
         {/* Right Controls */}

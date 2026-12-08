@@ -19,7 +19,7 @@ pub struct ServerOptions {
     pub host: String,
     pub port: u16,
     pub initial_dir: Option<String>,
-    pub initial_harness: String,
+    pub initial_harness: Option<String>,
     pub open_browser: bool,
     pub auth_token: Option<String>,
 }
@@ -28,7 +28,7 @@ pub struct ServerOptions {
 #[serde(rename_all = "camelCase")]
 struct AppConfigResponse {
     version: String,
-    initial_harness: String,
+    initial_harness: Option<String>,
     initial_dir: Option<String>,
     platform: String,
     auth_required: bool,

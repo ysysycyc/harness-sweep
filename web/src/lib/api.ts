@@ -8,7 +8,7 @@ import type {
 
 export interface AppConfig {
   version: string;
-  initialHarness: string;
+  initialHarness: string | null;
   initialDir: string | null;
   platform: string;
   authRequired: boolean;
